@@ -1,4 +1,4 @@
-name: Render Udin
+name: Render Sandal
 on: workflow_dispatch
 jobs:
   render:
@@ -10,11 +10,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: unzip -q udin-render.zip
+      - run: unzip -q sandal-render.zip
       - run: npm i playwright@1.63.0 && npx playwright install --with-deps chromium
       - run: |
-          A=$(( ${{ matrix.part }} * 253 ))
-          node render.mjs frames "$A-$(( A + 252 ))" 1 0.95
+          A=$(( ${{ matrix.part }} * 280 ))
+          node render.mjs frames "$A-$(( A + 279 > 2232 ? 2232 : A + 279 ))" 1 0.95
       - uses: actions/upload-artifact@v4
         with: { name: "frames-${{ matrix.part }}", path: frames }
   video:
@@ -26,8 +26,8 @@ jobs:
         with: { pattern: "frames-*", path: frames, merge-multiple: true }
       - run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
-          unzip -q -o udin-render.zip mix_raw.wav
-          test $(ls frames | wc -l) -eq 2024
-          ffmpeg -framerate 30 -i frames/f%04d.jpg -i mix_raw.wav -af "volume=8.9dB,alimiter=limit=0.89:level=false" -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -ar 48000 -shortest udin.mp4
+          unzip -q -o sandal-render.zip mix_raw.wav
+          test $(ls frames | wc -l) -eq 2233
+          ffmpeg -framerate 30 -i frames/f%04d.jpg -i mix_raw.wav -af "volume=9.3dB,alimiter=limit=0.89:level=false" -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -ar 48000 -shortest sandal.mp4
       - uses: actions/upload-artifact@v4
-        with: { name: video-udin, path: udin.mp4 }
+        with: { name: video-sandal, path: sandal.mp4 }
