@@ -1,20 +1,20 @@
-name: Render Sandal
+name: Render Jono
 on: workflow_dispatch
 jobs:
   render:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        part: [0,1,2,3,4,5,6,7]
+        part: [0,1,2,3,4,5,6,7,8,9]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: unzip -q sandal-render.zip
+      - run: unzip -q jono-render.zip
       - run: npm i playwright@1.63.0 && npx playwright install --with-deps chromium
       - run: |
-          A=$(( ${{ matrix.part }} * 280 ))
-          node render.mjs frames "$A-$(( A + 279 > 2232 ? 2232 : A + 279 ))" 1 0.95
+          A=$(( ${{ matrix.part }} * 347 ))
+          node render.mjs frames "$A-$(( A + 346 > 3461 ? 3461 : A + 346 ))" 1 0.95
       - uses: actions/upload-artifact@v4
         with: { name: "frames-${{ matrix.part }}", path: frames }
   video:
@@ -26,8 +26,8 @@ jobs:
         with: { pattern: "frames-*", path: frames, merge-multiple: true }
       - run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
-          unzip -q -o sandal-render.zip mix_raw.wav
-          test $(ls frames | wc -l) -eq 2233
-          ffmpeg -framerate 30 -i frames/f%04d.jpg -i mix_raw.wav -af "volume=9.3dB,alimiter=limit=0.89:level=false" -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -ar 48000 -shortest sandal.mp4
+          unzip -q -o jono-render.zip mix_raw.wav
+          test $(ls frames | wc -l) -eq 3462
+          ffmpeg -framerate 30 -i frames/f%04d.jpg -i mix_raw.wav -af "volume=10.8dB,alimiter=limit=0.89:level=false" -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -ar 48000 -shortest jono.mp4
       - uses: actions/upload-artifact@v4
-        with: { name: video-sandal, path: sandal.mp4 }
+        with: { name: video-jono, path: jono.mp4 }
